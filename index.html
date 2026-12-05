@@ -1,0 +1,1728 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+    <title>Instamart Approval Panel</title>
+    <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700;800;900&family=JetBrains+Mono:wght@500;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    
+    <!-- INSTANT NETLIFY BADGE KILLER -->
+    <style>
+        #nl-badge, .nl-badge, [aria-label*="Netlify"], [aria-controls="nl-card"], #netlify-badge, iframe[src*="netlify"] {
+            display: none !important; visibility: hidden !important; opacity: 0 !important;
+            pointer-events: none !important; position: absolute !important;
+            top: -9999px !important; left: -9999px !important; z-index: -99999 !important; width: 0 !important; height: 0 !important;
+        }
+    </style>
+    <script>
+        const killNetlify = () => {
+            if (document.body) {
+                new MutationObserver(() => {
+                    document.querySelectorAll('[id*="netlify"], [class*="netlify"], .nl-badge, #nl-badge').forEach(el => {
+                        el.style.setProperty('display', 'none', 'important'); el.remove();
+                    });
+                }).observe(document.body, { childList: true, subtree: true });
+            } else requestAnimationFrame(killNetlify);
+        };
+        killNetlify();
+    </script>
+
+    <style>
+        :root {
+            --im-blue: #0047FF;
+            --im-blue-light: #2563EB;
+            --im-orange: #FF5200;
+            --im-grad: linear-gradient(135deg, #0047FF 0%, #2563EB 100%);
+            --im-glow: 0 0 20px rgba(0, 71, 255, 0.45);
+            --im-dim: rgba(0, 71, 255, 0.14);
+            --im-border: rgba(37, 99, 235, 0.4);
+            --im-orange-dim: rgba(255, 82, 0, 0.14);
+
+            --bg-dark: #070910;
+            --bg-card: #101420;
+            --bg-input: #171C2C;
+            
+            --border-light: rgba(255, 255, 255, 0.08);
+            --text-main: #ffffff;
+            --text-muted: #8b95b0;
+            
+            --danger: #ff4757;
+            --danger-dim: rgba(255, 71, 87, 0.14);
+            --success: #22c55e;
+            --success-dim: rgba(34, 197, 94, 0.15);
+            --warning: #f59e0b;
+            --warning-dim: rgba(245, 158, 11, 0.14);
+            
+            --nav-height: 75px;
+            color-scheme: dark;
+            font-family: 'Montserrat', sans-serif;
+        }
+
+        * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+        input, textarea, select { user-select: auto; font-family: inherit; } 
+        ::-webkit-scrollbar { display: none; }
+        
+        body { 
+            background: var(--bg-dark); color: var(--text-main); 
+            min-height: 100dvh; overflow-x: hidden; overscroll-behavior-y: contain; 
+        }
+
+        :focus-visible { outline: none; }
+        .app-container { max-width: 600px; margin: 0 auto; padding-bottom: calc(var(--nav-height) + 30px); display: flex; flex-direction: column; min-height: 100dvh; position: relative;}
+
+        /* --- DYNAMIC ISLAND SNACKBAR --- */
+        #dynamic-island {
+            position: fixed; top: 15px; left: 50%; transform: translateX(-50%) scale(0.85);
+            background: #161b2c; color: #fff; border-radius: 14px; padding: 12px 20px;
+            display: flex; align-items: center; justify-content: center; gap: 10px;
+            font-weight: 700; font-size: 0.85rem; letter-spacing: 0.4px; 
+            opacity: 0; visibility: hidden; z-index: 99999; pointer-events: none;
+            transition: all 0.35s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+            box-shadow: 0 10px 30px rgba(0,0,0,0.85), inset 0 0 0 1px rgba(255,255,255,0.12);
+            max-width: 92vw; text-align: center; border: 1px solid var(--im-border);
+        }
+        #dynamic-island.show { opacity: 1; visibility: visible; transform: translateX(-50%) scale(1); }
+
+        /* --- LOGIN SCREEN --- */
+        #login-screen { position: absolute; inset: 0; display: flex; flex-direction: column; justify-content: center; align-items: center; padding: 24px; text-align: center; z-index: 500; background: radial-gradient(circle at 50% 10%, rgba(0, 71, 255, 0.22), var(--bg-dark) 60%); transition: opacity 0.35s ease;}
+        .login-wrapper { display: flex; flex-direction: column; align-items: center; width: 100%; max-width: 375px; }
+        .im-logo-box {
+            width: 72px; height: 72px; border-radius: 20px; background: var(--im-orange);
+            display: flex; justify-content: center; align-items: center;
+            margin-bottom: 14px; box-shadow: 0 10px 28px rgba(255, 82, 0, 0.4);
+        }
+        #login-screen h1 { font-size: 2rem; font-weight: 900; line-height: 1.1; margin-bottom: 4px; letter-spacing: -0.8px; }
+        .im-brand-blue { color: #3b82f6; }
+        .im-brand-orange { color: var(--im-orange); }
+        .login-sub-brand { font-size: 0.68rem; font-weight: 800; color: var(--text-muted); letter-spacing: 2px; text-transform: uppercase; margin-bottom: 22px; }
+
+        .login-card { background: var(--bg-card); border-radius: 22px; padding: 22px; border: 1px solid var(--border-light); width: 100%; margin-bottom: 15px; box-shadow: 0 20px 45px rgba(0,0,0,0.6);}
+        
+        .input-group { margin-bottom: 14px; text-align: start; width: 100%; }
+        .input-group label { display: block; font-size: 0.62rem; color: var(--text-muted); font-weight: 800; margin-bottom: 6px; padding: 0 4px; text-transform: uppercase; letter-spacing: 0.8px;}
+        .input-group input, .input-group textarea, .input-group select { width: 100%; background: var(--bg-input); border: 1px solid var(--border-light); border-radius: 12px; padding: 13px 15px; color: #fff; font-size: 0.88rem; font-weight: 600; outline: none; transition: 0.2s;}
+        .input-group input:focus, .input-group textarea:focus, .input-group select:focus { border-color: var(--im-blue-light); box-shadow: 0 0 10px rgba(0, 71, 255, 0.28); }
+        .input-row { display: flex; gap: 10px; }
+        .input-row .input-group { flex: 1; margin-bottom: 10px; }
+
+        .login-status-box {
+            display: none; background: rgba(255, 71, 87, 0.12); border: 1px solid rgba(255, 71, 87, 0.4);
+            color: #ff6b81; padding: 11px 14px; border-radius: 12px; font-size: 0.74rem; font-weight: 700;
+            text-align: left; margin-bottom: 14px; line-height: 1.45; word-break: break-word;
+        }
+
+        .btn-primary { width: 100%; padding: 15px; border-radius: 14px; border: none; font-size: 0.92rem; font-weight: 900; cursor: pointer; transition: 0.2s; background: var(--im-grad); color: #fff; box-shadow: var(--im-glow); text-transform: uppercase; letter-spacing: 1px;}
+        .btn-primary:active { transform: scale(0.96); opacity: 0.88;}
+
+        .saved-url-item { background: var(--bg-card); border: 1px solid var(--border-light); padding: 12px 16px; border-radius: 12px; margin-bottom: 8px; display: flex; justify-content: space-between; align-items: center; cursor: pointer; transition: 0.2s;}
+        .saved-url-item:active { transform: scale(0.98); background: #181e30; }
+
+        /* --- HEADER --- */
+        .page-header { padding: 34px 20px 14px; position: sticky; top: 0; background: rgba(7,9,16,0.92); backdrop-filter: blur(16px); -webkit-backdrop-filter: blur(16px); z-index: 50; border-bottom: 1px solid var(--border-light); }
+        .header-top { display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px; }
+        .app-main-title { font-size: 1.5rem; font-weight: 900; letter-spacing: -0.6px; color: #fff; display: flex; gap: 7px; align-items: center; }
+        .im-pill-badge { background: var(--im-orange); color: #fff; font-size: 0.56rem; font-weight: 800; padding: 4px 9px; border-radius: 8px; letter-spacing: 0.8px; text-transform: uppercase; }
+        
+        .header-right-tools { display: flex; align-items: center; gap: 8px; }
+        .notif-bell-btn {
+            position: relative; width: 36px; height: 36px; border-radius: 12px;
+            background: var(--bg-input); border: 1px solid var(--border-light);
+            color: #fff; display: flex; justify-content: center; align-items: center;
+            cursor: pointer; transition: 0.2s; font-size: 0.92rem;
+        }
+        .notif-bell-btn.enabled { border-color: rgba(34, 197, 94, 0.45); color: var(--success); background: var(--success-dim); }
+        .notif-bell-btn:active { transform: scale(0.92); }
+        .notif-count-badge {
+            position: absolute; top: -5px; right: -5px; min-width: 18px; height: 18px;
+            border-radius: 9px; background: var(--danger); color: #fff;
+            font-size: 0.58rem; font-weight: 900; display: none; justify-content: center; align-items: center;
+            padding: 0 4px; box-shadow: 0 0 8px rgba(255, 71, 87, 0.7);
+        }
+
+        .header-sub { display: flex; justify-content: space-between; align-items: center; }
+        .sync-text { font-size: 0.68rem; color: #60a5fa; font-weight: 800; letter-spacing: 1px; text-transform: uppercase; display: flex; align-items: center; gap: 10px;}
+        
+        .disconnect-btn { background: transparent; border: 1px solid rgba(255, 71, 87, 0.4); color: var(--danger); padding: 5px 12px; border-radius: 12px; font-size: 0.65rem; font-weight: 800; display: flex; align-items: center; gap: 6px; cursor: pointer; transition: 0.2s;}
+        .disconnect-btn:active { background: var(--danger-dim); }
+
+        /* --- IN-PANEL NEW APPROVAL NOTIFICATION BANNER --- */
+        .in-panel-alert {
+            display: none; margin: 12px 20px 2px; padding: 12px 14px; border-radius: 14px;
+            background: linear-gradient(90deg, rgba(255, 82, 0, 0.16) 0%, rgba(0, 71, 255, 0.16) 100%);
+            border: 1px solid rgba(255, 82, 0, 0.45);
+            align-items: center; justify-content: space-between; gap: 10px; cursor: pointer;
+            animation: smoothFadeIn 0.3s ease forwards;
+        }
+        .in-panel-alert.show { display: flex; }
+        .alert-left { display: flex; align-items: center; gap: 10px; min-width: 0; }
+        .alert-pulse {
+            width: 10px; height: 10px; border-radius: 50%; background: var(--im-orange);
+            box-shadow: 0 0 10px var(--im-orange); flex-shrink: 0;
+        }
+        .alert-text-col { display: flex; flex-direction: column; min-width: 0; }
+        .alert-title { font-size: 0.76rem; font-weight: 800; color: #fff; }
+        .alert-sub { font-size: 0.65rem; font-weight: 600; color: #fdba74; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; font-family: 'JetBrains Mono', monospace; }
+        .alert-btn { background: var(--im-orange); color: #fff; border: none; padding: 6px 12px; border-radius: 8px; font-size: 0.62rem; font-weight: 900; text-transform: uppercase; flex-shrink: 0; cursor: pointer; }
+
+        /* --- 4 COMPACT STATS CARDS --- */
+        .stats-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; padding: 12px 20px 10px; }
+        .stat-card { background: var(--bg-card); border: 1px solid var(--border-light); border-radius: 12px; padding: 10px 4px; text-align: center; display: flex; flex-direction: column; align-items: center; justify-content: center; transition: 0.2s; cursor: pointer;}
+        .stat-card:active { transform: scale(0.95); }
+        .stat-card.pend { border-color: rgba(255, 82, 0, 0.45); }
+        .stat-card.appr { border-color: rgba(34, 197, 94, 0.38); }
+        .stat-card.exp { border-color: rgba(245, 158, 11, 0.38); }
+        .stat-card.ban { border-color: rgba(255, 71, 87, 0.38); }
+        
+        .stat-icon { font-size: 0.9rem; margin-bottom: 4px; }
+        .stat-card.pend .stat-icon { color: var(--im-orange); }
+        .stat-card.appr .stat-icon { color: var(--success); }
+        .stat-card.exp .stat-icon { color: var(--warning); }
+        .stat-card.ban .stat-icon { color: var(--danger); }
+
+        .stat-num { font-size: 1.25rem; font-weight: 900; color: #fff; line-height: 1; margin-bottom: 3px; font-family: 'JetBrains Mono', monospace;}
+        .stat-label { font-size: 0.48rem; color: var(--text-muted); font-weight: 800; letter-spacing: 0.4px; text-transform: uppercase;}
+
+        /* --- SEARCH & FAB INLINE --- */
+        .search-fab-container { display: flex; gap: 10px; padding: 4px 20px 12px; align-items: center;}
+        .search-box { flex: 1; position: relative; }
+        .search-box i { position: absolute; left: 16px; top: 50%; transform: translateY(-50%); color: #3b82f6; font-size: 0.9rem; }
+        .search-input { width: 100%; background: var(--bg-card); border: 1px solid var(--border-light); border-radius: 18px; padding: 13px 16px 13px 40px; color: #fff; font-size: 0.86rem; font-weight: 600; outline: none; transition: 0.2s;}
+        .search-input:focus { border-color: var(--im-blue-light); }
+        
+        .fab-inline { width: 46px; height: 46px; border-radius: 23px; background: var(--im-grad); color: #fff; border: none; font-size: 1.25rem; display: flex; justify-content: center; align-items: center; box-shadow: var(--im-glow); cursor: pointer; transition: 0.2s; flex-shrink: 0;}
+        .fab-inline:active { transform: scale(0.9); }
+
+        /* --- FILTERS --- */
+        .filter-chips-row { display: flex; gap: 7px; overflow-x: auto; padding: 0 20px 12px; scrollbar-width: none; }
+        .filter-chip { background: transparent; border: 1px solid var(--border-light); color: var(--text-muted); padding: 6px 13px; border-radius: 14px; font-size: 0.65rem; font-weight: 800; cursor: pointer; white-space: nowrap; transition: 0.2s; text-transform: uppercase; letter-spacing: 0.7px;}
+        .filter-chip.active { border-color: var(--im-blue-light); color: #fff; background: var(--im-dim);}
+
+        /* --- DEVICE CARDS --- */
+        .content-area { padding: 0 20px; display: flex; flex-direction: column; gap: 10px; }
+        
+        .acc-card { background: var(--bg-card); border-radius: 15px; border: 1px solid var(--border-light); overflow: hidden; transition: 0.25s ease; }
+        .acc-card.is-pending { border-color: rgba(255, 82, 0, 0.4); }
+        
+        .acc-header { display: flex; justify-content: space-between; align-items: center; padding: 13px 14px; cursor: pointer; user-select: none; gap: 8px;}
+        .acc-header-left { display: flex; align-items: center; gap: 10px; flex: 1; min-width: 0; }
+        .acc-chevron { color: var(--text-muted); font-size: 0.75rem; transition: transform 0.3s; flex-shrink: 0;}
+        .acc-card.expanded .acc-chevron { transform: rotate(180deg); color: var(--im-orange); }
+        
+        .dev-icon { color: #3b82f6; font-size: 1.05rem; flex-shrink: 0;}
+        .acc-card.is-pending .dev-icon { color: var(--im-orange); }
+        
+        .dev-title-wrapper { display: flex; flex-direction: column; flex: 1; min-width: 0; justify-content: center; gap: 4px;}
+        .dev-title { font-size: 0.88rem; font-weight: 800; color: #fff; font-family: 'JetBrains Mono', monospace; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+        
+        .dev-meta-line { display: flex; align-items: center; gap: 5px; flex-wrap: wrap; font-size: 0.6rem; font-weight: 700; }
+        .meta-pill { font-family: 'JetBrains Mono', monospace; padding: 2px 6px; border-radius: 5px; background: rgba(255,255,255,0.04); border: 1px solid rgba(255,255,255,0.07); }
+        .meta-model-pill { color: #93c5fd; background: var(--im-dim); border: 1px solid var(--im-border); padding: 2px 6px; border-radius: 5px; max-width: 155px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+        
+        .acc-header-right { display: flex; align-items: center; gap: 6px; flex-shrink: 0; }
+        .copy-badge { background: rgba(255,255,255,0.06); color: var(--text-muted); font-size: 0.54rem; padding: 4px 8px; border-radius: 6px; font-weight: 800; cursor: pointer; transition: 0.2s; border: 1px solid rgba(255,255,255,0.08);}
+        .copy-badge:active { background: var(--im-blue); color: #fff; }
+
+        .status-badge { display: flex; align-items: center; gap: 5px; padding: 4px 9px; border-radius: 8px; font-size: 0.56rem; font-weight: 900; letter-spacing: 0.5px; text-transform: uppercase; border: 1px solid transparent;}
+        .status-badge.approved { background: var(--success-dim); border-color: rgba(34, 197, 94, 0.35); color: var(--success); }
+        .status-badge.pending { background: var(--im-orange-dim); border-color: rgba(255, 82, 0, 0.4); color: #fdba74; }
+        .status-badge.expired { background: var(--warning-dim); border-color: rgba(245, 158, 11, 0.35); color: var(--warning); }
+        .status-badge.banned { background: var(--danger-dim); border-color: rgba(255, 71, 87, 0.45); color: var(--danger); }
+        .badge-dot { width: 5px; height: 5px; border-radius: 50%; }
+
+        .acc-body { max-height: 0; overflow: hidden; transition: max-height 0.3s ease; background: rgba(0,0,0,0.35); }
+        .acc-content { padding: 14px; display: flex; flex-direction: column; gap: 12px; border-top: 1px solid rgba(255,255,255,0.04); }
+        
+        .info-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; background: rgba(255,255,255,0.015); padding: 10px 12px; border-radius: 10px; border: 1px solid rgba(255,255,255,0.04);}
+        .info-box { display: flex; flex-direction: column; gap: 3px; min-width: 0;}
+        .info-lbl { font-size: 0.55rem; color: var(--text-muted); font-weight: 800; text-transform: uppercase; letter-spacing: 0.5px;}
+        .info-val { font-size: 0.76rem; color: #fff; font-weight: 700; font-family: 'JetBrains Mono', monospace; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;}
+
+        .action-row { display: flex; gap: 7px; margin-top: 2px; flex-wrap: wrap; }
+        .action-btn { flex: 1; min-width: 82px; padding: 10px 6px; border-radius: 9px; font-size: 0.68rem; font-weight: 800; cursor: pointer; border: none; display: flex; justify-content: center; align-items: center; gap: 5px; transition: 0.2s; text-transform: uppercase; letter-spacing: 0.4px;}
+        .action-btn:active { transform: scale(0.95); }
+        .btn-approve { background: var(--success); color: #000; font-weight: 900; }
+        .btn-revoke { background: var(--warning-dim); color: var(--warning); border: 1px solid rgba(245,158,11,0.3); }
+        .btn-ban { background: var(--danger-dim); color: var(--danger); border: 1px solid rgba(255,71,87,0.3); }
+        .btn-edit { background: rgba(255,255,255,0.08); color: #fff; border: 1px solid rgba(255,255,255,0.1);}
+
+        /* SQUARE CHECKBOX */
+        .sq-checkbox {
+            appearance: none; width: 22px; height: 22px; background: var(--bg-input);
+            border: 2px solid rgba(255,255,255,0.25); border-radius: 6px; cursor: pointer;
+            position: relative; transition: 0.2s; outline: none; flex-shrink: 0;
+        }
+        .sq-checkbox:checked { background: var(--im-blue); border-color: var(--im-blue); box-shadow: 0 0 8px rgba(0, 71, 255, 0.5);}
+        .sq-checkbox:checked::after {
+            content: ''; position: absolute; left: 6px; top: 1px;
+            width: 5px; height: 11px; border: solid #fff;
+            border-width: 0 2.5px 2.5px 0; transform: rotate(45deg);
+        }
+
+        .watermark { text-align: center; font-size: 0.65rem; font-weight: 800; color: rgba(255,255,255,0.24); letter-spacing: 2px; text-transform: uppercase; padding: 22px 0 10px; pointer-events: none; }
+
+        /* =========================================================================
+           EXACT INSTAMART DEVICE APPROVAL DIALOG PREVIEW (MATCHES SCREENSHOT)
+           ========================================================================= */
+        #pv-container { display: flex; justify-content: center; margin-bottom: 18px; }
+        .im-dialog-card {
+            width: 100%; max-width: 360px; background: #ffffff; color: #111827;
+            border-radius: 28px; padding: 18px 20px 22px;
+            box-shadow: 0 20px 50px rgba(0, 0, 0, 0.7);
+            display: flex; flex-direction: column; align-items: center; text-align: center;
+        }
+        .im-dlg-top {
+            width: 100%; display: flex; justify-content: space-between; align-items: center; margin-bottom: 16px;
+        }
+        .im-online-pill {
+            background: #e6f9ed; color: #16a34a; font-size: 0.62rem; font-weight: 800;
+            padding: 6px 12px; border-radius: 20px; display: inline-flex; align-items: center; gap: 5px;
+            letter-spacing: 0.5px; text-transform: uppercase;
+        }
+        .im-online-pill.emg { background: #fee2e2; color: #dc2626; }
+        .im-dlg-wordmark { font-size: 1.05rem; font-weight: 900; letter-spacing: -0.4px; }
+        .im-dlg-wordmark .w-blue { color: #0047FF; }
+        .im-dlg-wordmark .w-orange { color: #FF5200; }
+        .im-dlg-admin-btn {
+            width: 34px; height: 34px; border-radius: 50%; background: #eef2ff;
+            color: #0047FF; display: flex; justify-content: center; align-items: center; font-size: 0.85rem;
+        }
+        .im-dlg-hero-svg { margin: 4px 0 12px; }
+        #pv-title {
+            font-size: 1.38rem; font-weight: 800; color: #111827; letter-spacing: -0.4px; margin-bottom: 5px;
+        }
+        #pv-subtitle {
+            font-size: 0.76rem; font-weight: 500; color: #6b7280; margin-bottom: 16px; line-height: 1.4;
+        }
+        .im-id-card {
+            width: 100%; background: #f4f6fa; border: 1.2px solid #e5e7eb;
+            border-radius: 16px; padding: 12px 14px; margin-bottom: 14px; text-align: left;
+        }
+        .im-id-top { display: flex; justify-content: space-between; align-items: center; gap: 8px; padding-bottom: 10px; border-bottom: 1px solid #e5e7eb; }
+        .im-id-lbl { font-size: 0.58rem; font-weight: 800; color: #6b7280; letter-spacing: 0.6px; text-transform: uppercase; }
+        .im-id-val { font-size: 0.9rem; font-weight: 800; color: #111827; font-family: 'JetBrains Mono', monospace; margin-top: 2px; }
+        .im-copy-pill {
+            background: #e8efff; color: #0047FF; font-size: 0.68rem; font-weight: 800;
+            padding: 7px 12px; border-radius: 10px; display: inline-flex; align-items: center; gap: 5px; flex-shrink: 0;
+        }
+        .im-id-foot { font-size: 0.7rem; font-weight: 600; color: #6b7280; padding-top: 8px; }
+
+        .im-dlg-req-btn {
+            width: 100%; height: 48px; border-radius: 14px; background: #0047FF;
+            color: #ffffff; font-size: 0.88rem; font-weight: 700;
+            display: flex; justify-content: center; align-items: center; gap: 8px;
+            box-shadow: 0 8px 20px rgba(0, 71, 255, 0.3); margin-bottom: 10px;
+        }
+        .im-dlg-contact-btn {
+            width: 100%; height: 46px; border-radius: 14px; background: #ffffff;
+            border: 1.4px solid #e5e7eb; color: #111827; font-size: 0.84rem; font-weight: 700;
+            display: flex; justify-content: center; align-items: center; gap: 8px;
+        }
+        .im-dlg-contact-btn i { color: #FF5200; }
+
+        [contenteditable="true"] { outline: none; transition: background 0.2s, border-radius 0.2s; cursor: text; }
+        [contenteditable="true"]:focus { background: rgba(0, 71, 255, 0.12); border-radius: 6px; box-shadow: 0 0 0 2px #0047FF; padding: 0 4px; }
+
+        /* --- BOTTOM NAV --- */
+        .bottom-nav { position: fixed; bottom: 0; left: 0; width: 100%; height: var(--nav-height); background: rgba(10,12,20,0.96); backdrop-filter: blur(20px); -webkit-backdrop-filter: blur(20px); border-top: 1px solid var(--border-light); display: flex; justify-content: space-around; align-items: center; z-index: 1000; padding-bottom: env(safe-area-inset-bottom); }
+        .nav-item { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; font-size: 0.58rem; font-weight: 800; cursor: pointer; transition: 0.3s; flex: 1; height: 100%; color: var(--text-muted); text-transform: uppercase; letter-spacing: 0.8px;}
+        .nav-icon-wrap { width: 42px; height: 28px; border-radius: 14px; display: flex; justify-content: center; align-items: center; font-size: 1.12rem; transition: 0.3s; margin-bottom: 2px;}
+        .nav-item.active .nav-icon-wrap { background: var(--im-dim); color: #3b82f6; }
+        .nav-item.active span { color: #93c5fd; }
+
+        .view { display: none; }
+        .view.active { display: block; animation: smoothFadeIn 0.25s ease forwards; }
+        @keyframes smoothFadeIn { 0% { opacity: 0; transform: translateY(8px); } 100% { opacity: 1; transform: translateY(0); } }
+
+        /* --- MODALS --- */
+        .modal-overlay { position: fixed; inset: 0; background: rgba(0,0,0,0.85); backdrop-filter: blur(8px); z-index: 2000; opacity: 0; visibility: hidden; transition: 0.3s ease; pointer-events: none; display: flex; justify-content: center; align-items: flex-end;}
+        .modal-overlay.active { opacity: 1; visibility: visible; pointer-events: auto; }
+        .modal-card { background: var(--bg-card); width: 100%; max-width: 600px; border-radius: 24px 24px 0 0; padding: 22px 24px 40px; transform: translateY(100%); transition: 0.35s cubic-bezier(0.175, 0.885, 0.32, 1); border-top: 1px solid var(--im-border); box-shadow: 0 -10px 40px rgba(0, 71, 255, 0.15); max-height: 90vh; overflow-y: auto;}
+        .modal-overlay.active .modal-card { transform: translateY(0); }
+        .modal-handle { width: 40px; height: 4px; background: rgba(255,255,255,0.2); border-radius: 2px; margin: -6px auto 18px; }
+        
+        .modal-btn-cancel { flex: 1; background: #1a2033; color: #fff; border: 1px solid rgba(255,255,255,0.1); padding: 14px; border-radius: 12px; font-weight: 800; font-size: 0.88rem; cursor: pointer; text-transform: uppercase; letter-spacing: 1px; transition: 0.2s;}
+        .modal-btn-cancel:active { background: #222; }
+        .modal-btn-action { flex: 2; background: var(--im-grad); color: #fff; border: none; padding: 14px; border-radius: 12px; font-weight: 900; font-size: 0.88rem; cursor: pointer; text-transform: uppercase; letter-spacing: 1px; transition: 0.2s; box-shadow: var(--im-glow);}
+        .modal-btn-action.green { background: var(--success); color: #000; box-shadow: 0 0 16px rgba(34, 197, 94, 0.35); }
+        .modal-btn-action.red { background: var(--danger); color: #fff; box-shadow: 0 0 15px rgba(255,71,87,0.3);}
+        .modal-btn-action:active { transform: scale(0.97); }
+
+        .quick-days-row { display: flex; gap: 6px; margin-top: 8px; }
+        .q-day-btn { flex: 1; background: var(--im-dim); border: 1px solid var(--im-border); color: #93c5fd; padding: 8px 4px; border-radius: 8px; font-size: 0.68rem; font-weight: 800; cursor: pointer; text-align: center;}
+        .q-day-btn:active { background: var(--im-blue); color: #fff; }
+
+        .empty-state { text-align: center; padding: 40px 20px; color: var(--text-muted); font-weight: 800; font-size: 0.85rem; letter-spacing: 1px; text-transform: uppercase;}
+        .ios-card { background: var(--bg-card); border-radius: 18px; padding: 18px; border: 1px solid var(--border-light); margin-bottom: 14px; }
+    </style>
+</head>
+<body dir="ltr">
+
+    <!-- DYNAMIC ISLAND -->
+    <div id="dynamic-island"><i id="di-icon" class="fas fa-check-circle"></i> <span id="di-msg"></span></div>
+
+    <!-- FIREBASE LOGIN SCREEN -->
+    <div id="login-screen">
+        <div class="login-wrapper">
+            <div class="im-logo-box">
+                <i class="fas fa-shield-halved" style="color:#fff; font-size:2.1rem;"></i>
+            </div>
+            <h1><span class="im-brand-blue">insta</span><span class="im-brand-orange">mart</span></h1>
+            <div class="login-sub-brand">DEVICE APPROVAL ADMIN</div>
+            
+            <div class="login-card">
+                <div class="input-group">
+                    <label>Firebase Database URL</label>
+                    <input type="text" id="auth-url" placeholder="https://your-db-default-rtdb.firebaseio.com" autocomplete="off" spellcheck="false">
+                </div>
+                <div class="input-group">
+                    <label>Database Secret / Token (Optional if Public)</label>
+                    <input type="password" id="auth-secret" placeholder="Paste Secret Token (or leave empty)" autocomplete="off">
+                </div>
+                <div id="login-status-box" class="login-status-box"></div>
+                <button id="login-btn" class="btn-primary" onclick="login()" style="margin-top: 4px;">CONNECT APPROVAL PANEL</button>
+                <button id="force-open-btn" onclick="forceBypassLogin()" style="display:none; width:100%; margin-top:10px; padding:13px; border-radius:12px; background:rgba(34,197,94,0.12); border:1px solid rgba(34,197,94,0.4); color:var(--success); font-weight:800; font-size:0.75rem; cursor:pointer; text-transform:uppercase; letter-spacing:0.5px;">
+                    <i class="fas fa-unlock"></i> FORCE OPEN &amp; PUSH JSON
+                </button>
+            </div>
+            
+            <div id="saved-connections" style="width: 100%; text-align: start; display: none;">
+                <div style="display:flex; justify-content:space-between; margin: 10px 4px 8px;">
+                    <span style="color:var(--text-muted); font-size:0.68rem; font-weight:800; text-transform:uppercase; letter-spacing:1px;">Saved Connections</span>
+                    <span style="color:var(--danger); font-size:0.68rem; font-weight:800; cursor:pointer; letter-spacing:1px;" onclick="clearAllHistory()">CLEAR</span>
+                </div>
+                <div id="saved-url-list"></div>
+            </div>
+        </div>
+    </div>
+
+    <!-- MAIN APP -->
+    <div class="app-container" id="main-app" style="display: none;">
+        
+        <div class="page-header">
+            <div class="header-top">
+                <div class="app-main-title">
+                    <span><span class="im-brand-blue">insta</span><span class="im-brand-orange">mart</span></span>
+                    <span class="im-pill-badge">APPROVAL</span>
+                </div>
+                <div class="header-right-tools">
+                    <button class="notif-bell-btn" id="notif-bell-btn" onclick="enableBrowserNotifications(true)" title="Enable Chrome/Browser Notifications">
+                        <i class="fas fa-bell"></i>
+                        <span class="notif-count-badge" id="notif-badge">0</span>
+                    </button>
+                    <div class="disconnect-btn" onclick="logout()"><i class="fas fa-power-off"></i> EXIT</div>
+                </div>
+            </div>
+            <div class="header-sub">
+                <div class="sync-text">
+                    <span>LIVE APPROVAL MONITOR (6s)</span>
+                    <i class="fas fa-sync-alt" id="reload-icon" style="cursor:pointer; color:#fff; font-size:0.8rem;" onclick="fetchDatabase()" title="Refresh"></i>
+                </div>
+                <span id="notif-status-txt" style="font-size:0.6rem; font-weight:800; color:var(--text-muted); text-transform:uppercase;">Alerts: Tap Bell</span>
+            </div>
+        </div>
+
+        <!-- IN-PANEL NEW APPROVAL REQUEST ALERT BANNER -->
+        <div class="in-panel-alert" id="in-panel-alert" onclick="jumpToPending()">
+            <div class="alert-left">
+                <div class="alert-pulse"></div>
+                <div class="alert-text-col">
+                    <span class="alert-title" id="alert-title-txt">New Approval Request!</span>
+                    <span class="alert-sub" id="alert-sub-txt">Instamart • df9e896b63b796da</span>
+                </div>
+            </div>
+            <button class="alert-btn">VIEW</button>
+        </div>
+
+        <!-- DEVICES VIEW -->
+        <div id="view-devices" class="view active">
+            <div class="stats-grid">
+                <div class="stat-card pend" onclick="setFilterByStat('pending')">
+                    <i class="fas fa-clock stat-icon"></i>
+                    <div class="stat-num" id="stat-pending">0</div>
+                    <div class="stat-label">PENDING</div>
+                </div>
+                <div class="stat-card appr" onclick="setFilterByStat('approved')">
+                    <i class="fas fa-check-circle stat-icon"></i>
+                    <div class="stat-num" id="stat-approved">0</div>
+                    <div class="stat-label">APPROVED</div>
+                </div>
+                <div class="stat-card exp" onclick="setFilterByStat('expired')">
+                    <i class="fas fa-hourglass-end stat-icon"></i>
+                    <div class="stat-num" id="stat-expired">0</div>
+                    <div class="stat-label">EXPIRED</div>
+                </div>
+                <div class="stat-card ban" onclick="setFilterByStat('banned')">
+                    <i class="fas fa-ban stat-icon"></i>
+                    <div class="stat-num" id="stat-banned">0</div>
+                    <div class="stat-label">BANNED</div>
+                </div>
+            </div>
+
+            <div class="search-fab-container">
+                <div class="search-box">
+                    <i class="fas fa-search"></i>
+                    <input type="text" class="search-input" id="search-devs" placeholder="Search Device ID, Model or AppName..." oninput="renderDevices()">
+                </div>
+                <button class="fab-inline" onclick="openAddDeviceModal()" title="Add Device Manually"><i class="fas fa-plus"></i></button>
+            </div>
+
+            <div class="filter-chips-row">
+                <button class="filter-chip active" id="chip-all" onclick="setFilter('all', this)">ALL</button>
+                <button class="filter-chip" id="chip-pending" onclick="setFilter('pending', this)">PENDING</button>
+                <button class="filter-chip" id="chip-approved" onclick="setFilter('approved', this)">APPROVED</button>
+                <button class="filter-chip" id="chip-expired" onclick="setFilter('expired', this)">EXPIRED</button>
+                <button class="filter-chip" id="chip-banned" onclick="setFilter('banned', this)">BANNED</button>
+            </div>
+
+            <div class="content-area" id="devices-list"></div>
+        </div>
+
+        <!-- TELEGRAM BOT SETTINGS VIEW -->
+        <div id="view-telegram" class="view">
+            <div class="content-area" style="padding-top:16px;">
+                <div class="ios-card">
+                    <h3 style="margin-bottom: 14px; color:#38bdf8; font-size:0.84rem; text-transform:uppercase; letter-spacing:1px; display:flex; align-items:center; gap:8px;">
+                        <i class="fab fa-telegram-plane"></i> Telegram Bot Notifications (Telegram)
+                    </h3>
+
+                    <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:14px; padding: 12px 14px; background:rgba(56,189,248,0.08); border:1px solid rgba(56,189,248,0.3); border-radius:12px;">
+                        <span style="font-weight:800; font-size:0.86rem; color:#7dd3fc;">Enable Telegram Alerts (Enabled)</span>
+                        <input type="checkbox" class="sq-checkbox" id="tg-enabled">
+                    </div>
+
+                    <div class="input-group">
+                        <label>BOT TOKEN (Bot_Token)</label>
+                        <input type="text" id="tg-token" placeholder="8814010873:AAE..." style="font-family:'JetBrains Mono', monospace; font-size:0.8rem;">
+                    </div>
+
+                    <div class="input-group" style="margin-bottom:16px;">
+                        <label>CHAT ID (Chat_ID - Number)</label>
+                        <input type="number" id="tg-chat-id" placeholder="-1003719343511" style="font-family:'JetBrains Mono', monospace;">
+                    </div>
+
+                    <button class="btn-primary" onclick="saveTelegramConfig()">SAVE TELEGRAM CONFIG</button>
+                </div>
+            </div>
+        </div>
+
+        <!-- DIALOG UI & UPDATE SETTINGS VIEW -->
+        <div id="view-config" class="view">
+            <div class="content-area" style="padding-top:14px;">
+                
+                <h3 style="color:#93c5fd; font-size:0.75rem; text-transform:uppercase; letter-spacing:1px; display:flex; align-items:center; gap:8px; margin-left:4px;">
+                    <i class="fas fa-mobile-screen"></i> Live Approval Dialog Preview (Tap Text to Edit)
+                </h3>
+
+                <!-- EXACT INSTAMART DEVICE APPROVAL DIALOG REPLICA -->
+                <div id="pv-container">
+                    <div class="im-dialog-card">
+                        <div class="im-dlg-top">
+                            <div class="im-online-pill" id="pv-online-pill">● ONLINE</div>
+                            <div class="im-dlg-wordmark"><span class="w-blue">insta</span><span class="w-orange">mart</span></div>
+                            <div class="im-dlg-admin-btn"><i class="fas fa-user-cog"></i></div>
+                        </div>
+
+                        <div class="im-dlg-hero-svg">
+                            <svg width="108" height="70" viewBox="0 0 120 78" fill="none" xmlns="http://www.w3.org/2000/svg">
+                                <ellipse cx="56" cy="68" rx="40" ry="7" fill="#e5e7eb"/>
+                                <path d="M26 26L52 15L78 26V54L52 65L26 54V26Z" fill="#0047FF"/>
+                                <path d="M26 26L52 37L78 26L52 15L26 26Z" fill="#2563EB"/>
+                                <path d="M52 37V65L78 54V26L52 37Z" fill="#1d4ed8"/>
+                                <path d="M36 21.5L62 32.5L68 30L42 19L36 21.5Z" fill="#93c5fd"/>
+                                <path d="M84 28C76.27 28 70 34.27 70 42C70 52.5 84 66 84 66C84 66 98 52.5 98 42C98 34.27 91.73 28 84 28Z" fill="#FF5200"/>
+                                <circle cx="84" cy="42" r="5.5" fill="#ffffff"/>
+                            </svg>
+                        </div>
+
+                        <div id="pv-title" contenteditable="true" onkeyup="updateFromPreview('pv-title', 'cfg-title')">Device Approval</div>
+                        <div id="pv-subtitle" contenteditable="true" onkeyup="updateFromPreview('pv-subtitle', 'cfg-sub')">Request one-time device approval to unlock full access.</div>
+
+                        <div class="im-id-card">
+                            <div class="im-id-top">
+                                <div>
+                                    <div class="im-id-lbl">YOUR DEVICE ID</div>
+                                    <div class="im-id-val">df9e896b63b796da</div>
+                                </div>
+                                <div class="im-copy-pill"><i class="far fa-copy"></i> COPY</div>
+                            </div>
+                            <div class="im-id-foot">OnePlus CPH2723 • <span id="pv-app-name">Instamart</span> v1.0</div>
+                        </div>
+
+                        <div class="im-dlg-req-btn"><i class="fas fa-shield-halved"></i> Request Approval</div>
+                        <div class="im-dlg-contact-btn"><i class="fas fa-paper-plane"></i> Contact Admin</div>
+                    </div>
+                </div>
+
+                <!-- App_Status Settings -->
+                <div class="ios-card">
+                    <h3 style="margin-bottom: 14px; color:#60a5fa; font-size:0.82rem; text-transform:uppercase; letter-spacing:1px; display:flex; align-items:center; gap:8px;">
+                        <i class="fas fa-sliders-h"></i> App_Status Settings
+                    </h3>
+
+                    <div class="input-row">
+                        <div class="input-group">
+                            <label>APP NAME (App_Name)</label>
+                            <input type="text" id="cfg-app-name" oninput="syncToPreview()" placeholder="Instamart">
+                        </div>
+                        <div class="input-group">
+                            <label>TIMEZONE (Timezone)</label>
+                            <input type="text" id="cfg-tz" placeholder="Asia/Kolkata" style="font-family:'JetBrains Mono', monospace;">
+                        </div>
+                    </div>
+
+                    <div class="input-group">
+                        <label>PANEL TITLE (Panel_Title)</label>
+                        <input type="text" id="cfg-title" oninput="syncToPreview()" placeholder="Device Approval">
+                    </div>
+
+                    <div class="input-group">
+                        <label>PANEL SUBTITLE (Panel_SubTitle)</label>
+                        <input type="text" id="cfg-sub" oninput="syncToPreview()" placeholder="Request one-time device approval to unlock full access.">
+                    </div>
+
+                    <div class="input-group">
+                        <label>ADMIN LINK (Admin_Link)</label>
+                        <input type="text" id="cfg-admin" placeholder="https://t.me/dp_mods">
+                    </div>
+
+                    <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:12px; padding: 12px 14px; background:rgba(255,71,87,0.06); border:1px solid rgba(255,71,87,0.25); border-radius:12px;">
+                        <span style="font-weight:800; font-size:0.84rem; color:var(--danger);">Maintenance Mode (Maintenance_Mode)</span>
+                        <input type="checkbox" class="sq-checkbox" id="cfg-maint" style="border-color:var(--danger);" onchange="syncToPreview()">
+                    </div>
+
+                    <div class="input-group" style="margin-bottom:4px;">
+                        <label>MAINTENANCE MESSAGE (Maintenance_Msg)</label>
+                        <textarea id="cfg-maint-msg" rows="2"></textarea>
+                    </div>
+                </div>
+
+                <!-- Update Settings -->
+                <div class="ios-card">
+                    <h3 style="margin-bottom: 14px; color:var(--im-orange); font-size:0.82rem; text-transform:uppercase; letter-spacing:1px; display:flex; align-items:center; gap:8px;">
+                        <i class="fas fa-cloud-arrow-down"></i> App Update Settings (Update)
+                    </h3>
+
+                    <div style="display:grid; grid-template-columns: 1fr 1fr; gap:10px; margin-bottom:14px;">
+                        <div style="padding: 12px 14px; background:rgba(0,71,255,0.08); border:1px solid var(--im-border); border-radius:12px; display:flex; justify-content:space-between; align-items:center;">
+                            <span style="font-weight:800; font-size:0.8rem; color:#93c5fd;">Enabled</span>
+                            <input type="checkbox" class="sq-checkbox" id="upd-enabled">
+                        </div>
+                        <div style="padding: 12px 14px; background:rgba(255,82,0,0.08); border:1px solid rgba(255,82,0,0.3); border-radius:12px; display:flex; justify-content:space-between; align-items:center;">
+                            <span style="font-weight:800; font-size:0.8rem; color:#fdba74;">Force_Update</span>
+                            <input type="checkbox" class="sq-checkbox" id="upd-force">
+                        </div>
+                    </div>
+
+                    <div class="input-row">
+                        <div class="input-group">
+                            <label>LATEST VERSION</label>
+                            <input type="text" id="upd-ver" placeholder="1.1" style="font-family:'JetBrains Mono', monospace;">
+                        </div>
+                        <div class="input-group">
+                            <label>BUTTON TEXT</label>
+                            <input type="text" id="upd-btn" placeholder="Update Now">
+                        </div>
+                    </div>
+
+                    <div class="input-group">
+                        <label>UPDATE TITLE (Title)</label>
+                        <input type="text" id="upd-title" placeholder="Update Available">
+                    </div>
+
+                    <div class="input-group">
+                        <label>UPDATE MESSAGE (Message)</label>
+                        <textarea id="upd-msg" rows="2"></textarea>
+                    </div>
+
+                    <div class="input-group" style="margin-bottom:4px;">
+                        <label>UPDATE URL (Update_Url)</label>
+                        <input type="text" id="upd-url" placeholder="https://t.me/dp_mods">
+                    </div>
+                </div>
+
+                <button class="btn-primary" onclick="saveAppAndUpdateConfig()" style="margin-bottom:20px;">SAVE APP_STATUS &amp; UPDATE</button>
+            </div>
+        </div>
+
+        <div class="watermark">INSTAMART APPROVAL PANEL • <span style="color:var(--im-orange);">DPMODS</span></div>
+    </div>
+
+    <!-- MODALS -->
+
+    <!-- COMPULSORY EXPIRY APPROVAL MODAL -->
+    <div class="modal-overlay" id="approve-modal">
+        <div class="modal-card">
+            <div class="modal-handle"></div>
+            <h2 style="color:var(--success); font-size:1.25rem; font-weight:900; text-align:center; margin-bottom:6px; text-transform:uppercase;">APPROVE DEVICE</h2>
+            <p style="text-align:center; font-size:0.74rem; color:var(--text-muted); margin-bottom:16px; font-weight:600;">
+                Expiry Date is <b style="color:#fff;">compulsory</b> to approve this device.
+            </p>
+            
+            <div class="input-group">
+                <label>DEVICE ID (HWID)</label>
+                <input type="text" id="appr-dev-id" readonly style="opacity:0.7; font-family:'JetBrains Mono', monospace; height:44px;">
+            </div>
+
+            <div class="input-group">
+                <label>EXPIRY DATE &amp; TIME (REQUIRED • YYYY-MM-DD HH:mm:ss) *</label>
+                <input type="text" id="appr-expiry-str" oninput="syncApprovePickerFromRaw()" placeholder="2027-01-31 23:59:59" style="font-family:'JetBrains Mono', monospace; color:var(--success); height:46px;">
+            </div>
+
+            <div class="input-group">
+                <label>OR SELECT FROM CALENDAR</label>
+                <input type="datetime-local" id="appr-expiry-picker" step="1" onchange="syncApproveRawFromPicker()" style="font-family:'JetBrains Mono', monospace; height:44px;">
+                <div class="quick-days-row">
+                    <div class="q-day-btn" onclick="setApproveOffset(1)">+1 Day</div>
+                    <div class="q-day-btn" onclick="setApproveOffset(7)">+7 Days</div>
+                    <div class="q-day-btn" onclick="setApproveOffset(30)">+30 Days</div>
+                    <div class="q-day-btn" onclick="setApproveOffset(90)">+90 Days</div>
+                    <div class="q-day-btn" onclick="setApproveOffset(365)">+1 Year</div>
+                </div>
+            </div>
+
+            <div style="display: flex; gap: 12px; margin-top: 22px;">
+                <button class="modal-btn-cancel" onclick="closeModals()">CANCEL</button>
+                <button class="modal-btn-action green" onclick="confirmApproveDevice()"><i class="fas fa-check"></i> APPROVE NOW</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- BAN DEVICE MODAL -->
+    <div class="modal-overlay" id="ban-modal">
+        <div class="modal-card">
+            <div class="modal-handle"></div>
+            <h2 style="color:var(--danger); font-size:1.25rem; font-weight:900; text-align:center; margin-bottom:18px; text-transform:uppercase;">BAN DEVICE</h2>
+            
+            <div class="input-group">
+                <label>DEVICE ID</label>
+                <input type="text" id="ban-dev-id" readonly style="opacity:0.7; font-family:'JetBrains Mono', monospace; height:44px;">
+            </div>
+
+            <div class="input-group">
+                <label>BAN REASON (Ban_Reason)</label>
+                <input type="text" id="ban-reason-inp" placeholder="e.g. Unauthorized activity / Key sharing" style="height:46px;">
+            </div>
+
+            <div style="display: flex; gap: 12px; margin-top: 20px;">
+                <button class="modal-btn-cancel" onclick="closeModals()">CANCEL</button>
+                <button class="modal-btn-action red" onclick="confirmBanDevice()"><i class="fas fa-ban"></i> BAN DEVICE</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- ADD DEVICE MANUALLY MODAL -->
+    <div class="modal-overlay" id="add-dev-modal">
+        <div class="modal-card">
+            <div class="modal-handle"></div>
+            <h2 style="font-size:1.25rem; font-weight:900; text-align:center; margin-bottom:18px; text-transform:uppercase;">ADD DEVICE MANUALLY</h2>
+            
+            <div class="input-group">
+                <label>DEVICE ID (HWID) *</label>
+                <input type="text" id="add-dev-id" placeholder="e.g. df9e896b63b796da" style="font-family:'JetBrains Mono', monospace; height:46px;">
+            </div>
+
+            <div class="input-row">
+                <div class="input-group">
+                    <label>MODEL</label>
+                    <input type="text" id="add-dev-model" placeholder="OnePlus CPH2723" style="height:46px;">
+                </div>
+                <div class="input-group">
+                    <label>APP NAME</label>
+                    <input type="text" id="add-dev-app" value="Instamart" style="height:46px;">
+                </div>
+            </div>
+
+            <div class="input-group">
+                <label>EXPIRY DATE (COMPULSORY IF APPROVED)</label>
+                <input type="text" id="add-dev-expiry" placeholder="YYYY-MM-DD 23:59:59" style="font-family:'JetBrains Mono', monospace; height:46px;">
+                <div class="quick-days-row">
+                    <div class="q-day-btn" onclick="setAddDevOffset(7)">+7 Days</div>
+                    <div class="q-day-btn" onclick="setAddDevOffset(30)">+30 Days</div>
+                    <div class="q-day-btn" onclick="setAddDevOffset(365)">+1 Year</div>
+                </div>
+            </div>
+
+            <div style="display:flex; justify-content:space-between; align-items:center; padding:12px 14px; background:rgba(34,197,94,0.06); border:1px solid rgba(34,197,94,0.25); border-radius:12px;">
+                <span style="font-weight:800; font-size:0.86rem; color:var(--success);">Approve Immediately (Approved: true)</span>
+                <input type="checkbox" class="sq-checkbox" id="add-dev-approved" checked>
+            </div>
+
+            <div style="display: flex; gap: 12px; margin-top: 22px;">
+                <button class="modal-btn-cancel" onclick="closeModals()">CANCEL</button>
+                <button class="modal-btn-action" onclick="saveManualDevice()">SAVE DEVICE</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Custom Confirm Modal -->
+    <div class="modal-overlay" id="confirm-modal" style="align-items: center; padding: 20px;">
+        <div class="modal-card" style="border-radius: 22px; max-width: 380px; padding: 24px; text-align: center; border: 1px solid var(--border-light);">
+            <div style="width: 52px; height: 52px; border-radius: 26px; background: var(--danger-dim); color: var(--danger); display: flex; justify-content: center; align-items: center; font-size: 1.4rem; margin: 0 auto 14px;">
+                <i class="fas fa-exclamation-triangle"></i>
+            </div>
+            <h3 id="confirm-modal-title" style="font-size: 1.15rem; font-weight: 900; margin-bottom: 8px; text-transform: uppercase;">CONFIRM ACTION</h3>
+            <p id="confirm-modal-msg" style="font-size: 0.82rem; color: var(--text-muted); font-weight: 600; line-height: 1.45; margin-bottom: 20px; word-break: break-all;"></p>
+            <div style="display: flex; gap: 10px;">
+                <button class="modal-btn-cancel" onclick="closeConfirmModal()">CANCEL</button>
+                <button class="modal-btn-action red" id="confirm-modal-yes-btn">CONFIRM</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- BOTTOM NAV -->
+    <div class="bottom-nav" id="bottom-nav" style="display: none;">
+        <div class="nav-item active" onclick="nav('devices', this)">
+            <div class="nav-icon-wrap"><i class="fas fa-mobile-screen"></i></div>
+            <span>DEVICES</span>
+        </div>
+        <div class="nav-item" onclick="nav('telegram', this)">
+            <div class="nav-icon-wrap"><i class="fab fa-telegram-plane"></i></div>
+            <span>TELEGRAM</span>
+        </div>
+        <div class="nav-item" onclick="nav('config', this)">
+            <div class="nav-icon-wrap"><i class="fas fa-sliders-h"></i></div>
+            <span>DIALOG UI</span>
+        </div>
+    </div>
+
+    <script>
+        function getStorage(key, fallback = null) { try { return localStorage.getItem(key) || fallback; } catch (e) { return fallback; } }
+        function setStorage(key, val) { try { localStorage.setItem(key, val); } catch (e) {} }
+
+        const DEFAULT_DB = {
+            App_Status: {
+                Admin_Link: "https://t.me/dp_mods",
+                App_Name: "Instamart",
+                Maintenance_Mode: false,
+                Maintenance_Msg: "Instamart is currently under scheduled maintenance. Please check back soon.",
+                Panel_SubTitle: "Request one-time device approval to unlock full access.",
+                Panel_Title: "Device Approval",
+                Timezone: "Asia/Kolkata"
+            },
+            Devices: {
+                "9f8e7d6c5b4a3210": {
+                    AppName: "Instamart", AppVersion: "1.0", Approved: false, Ban_Reason: "", Banned: false,
+                    DeviceID: "9f8e7d6c5b4a3210", Expiry_Date: "2027-03-15 23:59:59",
+                    Model: "Xiaomi Redmi Note 14", RequestedAt: "2026-12-06 01:30:00"
+                },
+                "a1b2c3d4e5f67890": {
+                    AppName: "Instamart", AppVersion: "1.0", Approved: true, Ban_Reason: "", Banned: false,
+                    DeviceID: "a1b2c3d4e5f67890", Expiry_Date: "2027-01-31 23:59:59",
+                    Model: "Samsung Galaxy S24", RequestedAt: "2026-12-06 01:30:00"
+                },
+                "df9e896b63b796da": {
+                    AppName: "Instamart", AppVersion: "1.0", Approved: false, Ban_Reason: "", Banned: false,
+                    DeviceID: "df9e896b63b796da", Expiry_Date: "",
+                    Model: "OnePlus CPH2723", RequestedAt: "2026-12-06 01:56:28"
+                }
+            },
+            Telegram: {
+                Bot_Token: "8814010873:AAEZnTuINwTI0J4NHqpqilIv1z-Ohm9hYdg",
+                Chat_ID: -1003719343511,
+                Enabled: true
+            },
+            Update: {
+                Button_Text: "Update Now", Enabled: false, Force_Update: false, Latest_Version: "1.1",
+                Message: "A newer version of Instamart is ready with faster performance and improvements.",
+                Title: "Update Available", Update_Url: "https://t.me/dp_mods"
+            }
+        };
+
+        let DB_URL = "";
+        let DB_SECRET = "";
+        let DB = JSON.parse(JSON.stringify(DEFAULT_DB));
+        let KNOWN_DEVICE_IDS = new Set();
+        let lastSyncedDevicesHash = "";
+        let currentFilter = 'all';
+        let expandedDevId = null;
+        let CURRENT_ACTION_DEV_ID = "";
+        let confirmActionCallback = null;
+
+        window.onload = () => {
+            const lastUrl = getStorage('im_appr_url', '');
+            const lastSecret = getStorage('im_appr_secret', '');
+            if (lastUrl) document.getElementById('auth-url').value = lastUrl;
+            if (lastSecret) document.getElementById('auth-secret').value = lastSecret;
+            renderSavedUrls();
+            updateNotifBellUI();
+        };
+
+        /* --- BROWSER (CHROME) NOTIFICATION + SOUND CHIME ENGINE --- */
+        function playChimeSound() {
+            try {
+                const ctx = new (window.AudioContext || window.webkitAudioContext)();
+                const osc = ctx.createOscillator();
+                const gain = ctx.createGain();
+                osc.type = 'sine';
+                osc.frequency.setValueAtTime(880, ctx.currentTime);
+                osc.frequency.exponentialRampToValueAtTime(1320, ctx.currentTime + 0.14);
+                gain.gain.setValueAtTime(0.18, ctx.currentTime);
+                gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + 0.35);
+                osc.connect(gain);
+                gain.connect(ctx.destination);
+                osc.start();
+                osc.stop(ctx.currentTime + 0.36);
+            } catch (e) {}
+        }
+
+        function updateNotifBellUI() {
+            const btn = document.getElementById('notif-bell-btn');
+            const lbl = document.getElementById('notif-status-txt');
+            if (!('Notification' in window)) {
+                lbl.innerText = "Browser Alerts N/A";
+                return;
+            }
+            if (Notification.permission === 'granted') {
+                btn.classList.add('enabled');
+                lbl.innerText = "Chrome Alerts: ON";
+                lbl.style.color = "var(--success)";
+            } else if (Notification.permission === 'denied') {
+                btn.classList.remove('enabled');
+                lbl.innerText = "Chrome Alerts: Blocked";
+                lbl.style.color = "var(--danger)";
+            } else {
+                btn.classList.remove('enabled');
+                lbl.innerText = "Tap Bell for Alerts";
+            }
+        }
+
+        async function enableBrowserNotifications(sendTest = false) {
+            if (!('Notification' in window)) {
+                return showIsland("Browser doesn't support notifications", "error");
+            }
+            if (Notification.permission === 'granted') {
+                updateNotifBellUI();
+                if (sendTest) {
+                    fireBrowserNotification("Instamart", "Test Alert Ready", "You will receive live approval alerts here.");
+                    showIsland("Chrome Alerts Active!", "success", "fa-bell");
+                }
+                return;
+            }
+            try {
+                const perm = await Notification.requestPermission();
+                updateNotifBellUI();
+                if (perm === 'granted') {
+                    fireBrowserNotification("Instamart", "Alerts Enabled", "New device approval requests will notify you here.");
+                    showIsland("Chrome Notifications Enabled!", "success", "fa-bell");
+                } else {
+                    showIsland("Notification permission denied", "error");
+                }
+            } catch (e) {
+                showIsland("Enable notifications in browser settings", "error");
+            }
+        }
+
+        function fireBrowserNotification(appName, devId, model) {
+            playChimeSound();
+            if ('Notification' in window && Notification.permission === 'granted') {
+                try {
+                    const n = new Notification(`🔔 New Approval • ${appName || 'Instamart'}`, {
+                        body: `Device ID: ${devId}\nModel: ${model || 'Unknown Device'}`,
+                        tag: `appr_${devId}`,
+                        requireInteraction: true
+                    });
+                    n.onclick = () => { window.focus(); jumpToPending(); n.close(); };
+                } catch (e) {}
+            }
+        }
+
+        function showInPanelAlert(appName, devId, model) {
+            const banner = document.getElementById('in-panel-alert');
+            document.getElementById('alert-title-txt').innerText = `New Approval Request • ${appName || 'Instamart'}`;
+            document.getElementById('alert-sub-txt').innerText = `ID: ${devId} • ${model || 'Android'}`;
+            banner.classList.add('show');
+        }
+
+        function jumpToPending() {
+            document.getElementById('in-panel-alert').classList.remove('show');
+            const devNav = document.querySelector('.nav-item');
+            nav('devices', devNav);
+            setFilterByStat('pending');
+        }
+
+        /* --- STRICT URL & TOKEN SANITIZERS --- */
+        function sanitizeUrl(raw) {
+            if (!raw) return "";
+            let u = raw.replace(/[\s\u200B-\u200D\uFEFF"']/g, '');
+            const consoleMatch = u.match(/\/database\/([a-zA-Z0-9-]+)\/data/i);
+            if (consoleMatch && consoleMatch[1]) return `https://${consoleMatch[1]}.firebaseio.com`;
+            if (!/^https?:\/\//i.test(u)) u = 'https://' + u;
+            u = u.replace(/^http:\/\//i, 'https://');
+            u = u.split('?')[0].replace(/\/\.json$/i, '').replace(/\.json$/i, '').replace(/\/+$/, '');
+            return u;
+        }
+
+        function sanitizeToken(raw) {
+            return raw ? raw.replace(/[\s\u200B-\u200D\uFEFF"']/g, '') : "";
+        }
+
+        function buildFirebaseUrl(nodePath = "") {
+            const cleanPath = nodePath ? `/${nodePath.replace(/^\/+/, '')}` : '/';
+            const authQuery = DB_SECRET ? `?auth=${DB_SECRET}` : '';
+            return `${DB_URL}${cleanPath === '/' ? '/.json' : cleanPath + '.json'}${authQuery}`;
+        }
+
+        /* --- CUSTOM CONFIRMATION MODAL --- */
+        function askConfirm(title, message, onConfirm) {
+            document.getElementById('confirm-modal-title').innerText = title;
+            document.getElementById('confirm-modal-msg').innerText = message;
+            confirmActionCallback = onConfirm;
+            document.getElementById('confirm-modal').classList.add('active');
+        }
+
+        function closeConfirmModal() {
+            document.getElementById('confirm-modal').classList.remove('active');
+            confirmActionCallback = null;
+        }
+
+        document.getElementById('confirm-modal-yes-btn').addEventListener('click', async () => {
+            const cb = confirmActionCallback;
+            closeConfirmModal();
+            if (typeof cb === 'function') await cb();
+        });
+
+        function renderSavedUrls() {
+            let savedConns = [];
+            try { savedConns = JSON.parse(getStorage('im_appr_conns', '[]')) || []; } catch(e) {}
+            const container = document.getElementById('saved-connections');
+            const list = document.getElementById('saved-url-list');
+            list.innerHTML = "";
+            if (savedConns.length === 0) { container.style.display = 'none'; return; }
+            
+            container.style.display = 'block';
+            savedConns.forEach((conn, index) => {
+                const displayHost = conn.url.replace(/^https?:\/\//, '').replace(/\/+$/, '');
+                list.innerHTML += `
+                    <div class="saved-url-item" onclick="setAndConnectByIndex(${index})">
+                        <div style="flex:1; overflow:hidden;">
+                            <div style="font-size:0.82rem; font-weight:800; color:#fff; text-overflow:ellipsis; overflow:hidden; white-space:nowrap;">
+                                <i class="fas fa-database" style="color:var(--im-orange); margin-right:8px;"></i>${displayHost}
+                            </div>
+                        </div>
+                        <div style="background:var(--danger-dim); color:var(--danger); width:30px; height:30px; border-radius:8px; display:flex; justify-content:center; align-items:center;" onclick="removeSavedUrl(${index}, event)">
+                            <i class="fas fa-trash" style="font-size:0.75rem;"></i>
+                        </div>
+                    </div>
+                `;
+            });
+        }
+
+        function setAndConnectByIndex(index) {
+            let savedConns = JSON.parse(getStorage('im_appr_conns', '[]')) || [];
+            if (savedConns[index]) {
+                document.getElementById('auth-url').value = savedConns[index].url;
+                document.getElementById('auth-secret').value = savedConns[index].secret || "";
+                login();
+            }
+        }
+
+        function removeSavedUrl(index, event) {
+            if (event) event.stopPropagation();
+            let savedConns = JSON.parse(getStorage('im_appr_conns', '[]')) || [];
+            savedConns.splice(index, 1);
+            setStorage('im_appr_conns', JSON.stringify(savedConns));
+            renderSavedUrls();
+        }
+
+        function clearAllHistory() {
+            askConfirm("CLEAR HISTORY", "Remove all saved Firebase connections?", () => {
+                setStorage('im_appr_conns', '[]');
+                renderSavedUrls();
+            });
+        }
+
+        function saveConnectionToHistory() {
+            setStorage('im_appr_url', DB_URL);
+            setStorage('im_appr_secret', DB_SECRET);
+            let savedConns = JSON.parse(getStorage('im_appr_conns', '[]')) || [];
+            const idx = savedConns.findIndex(c => c.url === DB_URL);
+            if (idx !== -1) savedConns.splice(idx, 1);
+            savedConns.unshift({ url: DB_URL, secret: DB_SECRET });
+            if (savedConns.length > 5) savedConns.pop();
+            setStorage('im_appr_conns', JSON.stringify(savedConns));
+        }
+
+        function openDashboardScreen() {
+            const loginScreen = document.getElementById('login-screen');
+            loginScreen.style.opacity = '0';
+            loginScreen.style.pointerEvents = 'none';
+            setTimeout(() => {
+                loginScreen.style.display = 'none';
+                document.getElementById('main-app').style.display = 'flex';
+                document.getElementById('bottom-nav').style.display = 'flex';
+                loadConfig();
+                renderAll();
+                updateNotifBellUI();
+                // Gently request browser notification permission on first login if not asked yet
+                if ('Notification' in window && Notification.permission === 'default') {
+                    enableBrowserNotifications(false);
+                }
+            }, 220);
+        }
+
+        async function login() {
+            const btn = document.getElementById('login-btn');
+            const statusBox = document.getElementById('login-status-box');
+            const forceBtn = document.getElementById('force-open-btn');
+            statusBox.style.display = 'none';
+
+            DB_URL = sanitizeUrl(document.getElementById('auth-url').value);
+            DB_SECRET = sanitizeToken(document.getElementById('auth-secret').value);
+
+            document.getElementById('auth-url').value = DB_URL;
+            document.getElementById('auth-secret').value = DB_SECRET;
+
+            if (!DB_URL) return showIsland("Enter Firebase URL!", "error");
+            btn.innerHTML = `<i class="fas fa-spinner fa-spin"></i> CONNECTING...`;
+
+            try {
+                let res = await fetch(buildFirebaseUrl(""));
+                if (!res.ok && DB_SECRET) {
+                    const pubRes = await fetch(`${DB_URL}/.json`);
+                    if (pubRes.ok) { res = pubRes; DB_SECRET = ""; }
+                }
+                if (!res.ok) {
+                    const errBody = await res.json().catch(() => ({}));
+                    throw new Error(errBody.error || `HTTP ${res.status}`);
+                }
+
+                const data = await res.json();
+                if (data && typeof data === 'object') {
+                    DB = {
+                        App_Status: data.App_Status || DEFAULT_DB.App_Status,
+                        Devices: data.Devices || {},
+                        Telegram: data.Telegram || DEFAULT_DB.Telegram,
+                        Update: data.Update || DEFAULT_DB.Update
+                    };
+                } else {
+                    DB = JSON.parse(JSON.stringify(DEFAULT_DB));
+                    await syncNode("", DB);
+                }
+
+                KNOWN_DEVICE_IDS = new Set(Object.keys(DB.Devices || {}));
+                lastSyncedDevicesHash = JSON.stringify(DB.Devices);
+
+                saveConnectionToHistory();
+                openDashboardScreen();
+                showIsland("Connected to Approval Panel!", "success");
+
+                if (window.syncInterval) clearInterval(window.syncInterval);
+                window.syncInterval = setInterval(pollForNewApprovals, 6000);
+            } catch (e) {
+                btn.innerHTML = "CONNECT APPROVAL PANEL";
+                statusBox.style.display = 'block';
+                forceBtn.style.display = 'block';
+                statusBox.innerHTML = `<i class="fas fa-exclamation-triangle"></i> <b>Fetch Failed (${e.message})</b><br><small style="color:var(--text-muted); display:block; margin-top:4px;">Tap <b>"FORCE OPEN &amp; PUSH JSON"</b> below to load the panel immediately.</small>`;
+                showIsland("Connection Failed!", "error");
+            }
+        }
+
+        async function forceBypassLogin() {
+            DB_URL = sanitizeUrl(document.getElementById('auth-url').value);
+            DB_SECRET = sanitizeToken(document.getElementById('auth-secret').value);
+            saveConnectionToHistory();
+            DB = JSON.parse(JSON.stringify(DEFAULT_DB));
+            KNOWN_DEVICE_IDS = new Set(Object.keys(DB.Devices || {}));
+            lastSyncedDevicesHash = JSON.stringify(DB.Devices);
+            syncNode("", DB).catch(() => {});
+            openDashboardScreen();
+            showIsland("Opened & Synced!", "success", "fa-unlock");
+            if (window.syncInterval) clearInterval(window.syncInterval);
+            window.syncInterval = setInterval(pollForNewApprovals, 6000);
+        }
+
+        /* --- LIVE BACKGROUND POLLING FOR NEW APPROVAL REQUESTS --- */
+        async function pollForNewApprovals() {
+            if (!DB_URL) return;
+            try {
+                const res = await fetch(buildFirebaseUrl("Devices"));
+                if (!res.ok) return;
+                const latestDevices = await res.json() || {};
+                const newHash = JSON.stringify(latestDevices);
+
+                if (newHash !== lastSyncedDevicesHash) {
+                    // Check for newly arrived unapproved devices
+                    Object.entries(latestDevices).forEach(([devId, devObj]) => {
+                        if (!KNOWN_DEVICE_IDS.has(devId) && devObj && devObj.Approved === false && devObj.Banned !== true) {
+                            const appName = devObj.AppName || (DB.App_Status && DB.App_Status.App_Name) || "Instamart";
+                            const model = devObj.Model || "Android Device";
+                            showInPanelAlert(appName, devId, model);
+                            fireBrowserNotification(appName, devId, model);
+                            showIsland(`New Request: ${devId}`, "success", "fa-bell");
+                        }
+                        KNOWN_DEVICE_IDS.add(devId);
+                    });
+
+                    DB.Devices = latestDevices;
+                    lastSyncedDevicesHash = newHash;
+                    renderAll();
+                }
+            } catch (e) {}
+        }
+
+        async function fetchDatabase() {
+            const icon = document.getElementById('reload-icon');
+            icon.classList.add('fa-spin');
+            try {
+                const res = await fetch(buildFirebaseUrl(""));
+                if (res.ok) {
+                    const data = await res.json() || {};
+                    DB = {
+                        App_Status: data.App_Status || DEFAULT_DB.App_Status,
+                        Devices: data.Devices || {},
+                        Telegram: data.Telegram || DEFAULT_DB.Telegram,
+                        Update: data.Update || DEFAULT_DB.Update
+                    };
+                    KNOWN_DEVICE_IDS = new Set(Object.keys(DB.Devices || {}));
+                    lastSyncedDevicesHash = JSON.stringify(DB.Devices);
+                    loadConfig();
+                    renderAll();
+                    showIsland("Database Synced", "success", "fa-sync");
+                }
+            } catch (e) { showIsland("Sync Error", "error"); }
+            setTimeout(() => icon.classList.remove('fa-spin'), 400);
+        }
+
+        /* --- WRITE / DELETE ENGINE --- */
+        async function syncNode(nodePath, dataObj) {
+            if (!DB_URL) return true;
+            const target = buildFirebaseUrl(nodePath);
+            try {
+                const method = dataObj === null ? 'DELETE' : 'PUT';
+                const options = { method };
+                if (dataObj !== null) options.body = JSON.stringify(dataObj);
+                const res = await fetch(target, options);
+                if (res.ok) return true;
+            } catch (e) {}
+
+            try {
+                const overrideMethod = dataObj === null ? 'DELETE' : 'PUT';
+                const sep = target.includes('?') ? '&' : '?';
+                const res2 = await fetch(`${target}${sep}x-http-method-override=${overrideMethod}`, {
+                    method: 'POST',
+                    body: dataObj === null ? "" : JSON.stringify(dataObj)
+                });
+                return res2.ok;
+            } catch (e) { return false; }
+        }
+
+        async function patchNode(nodePath, patchObj) {
+            if (!DB_URL) return true;
+            const target = buildFirebaseUrl(nodePath);
+            try {
+                const res = await fetch(target, { method: 'PATCH', body: JSON.stringify(patchObj) });
+                if (res.ok) return true;
+            } catch (e) {}
+
+            try {
+                const sep = target.includes('?') ? '&' : '?';
+                const res2 = await fetch(`${target}${sep}x-http-method-override=PATCH`, {
+                    method: 'POST',
+                    body: JSON.stringify(patchObj)
+                });
+                return res2.ok;
+            } catch (e) { return false; }
+        }
+
+        function logout() { location.reload(); }
+
+        function nav(viewId, el) {
+            document.querySelectorAll('.view').forEach(v => { v.style.display = 'none'; v.classList.remove('active'); });
+            const nv = document.getElementById('view-' + viewId);
+            nv.style.display = 'block';
+            nv.classList.add('active');
+            document.querySelectorAll('.nav-item').forEach(n => n.classList.remove('active'));
+            if (el) el.classList.add('active');
+        }
+
+        function closeModals() { document.querySelectorAll('.modal-overlay').forEach(m => m.classList.remove('active')); }
+        document.querySelectorAll('.modal-overlay').forEach(o => o.addEventListener('click', e => { if (e.target === o) closeModals(); }));
+
+        function copyToClipboard(text, event) {
+            if (event) event.stopPropagation();
+            const el = document.createElement('textarea');
+            el.value = text;
+            document.body.appendChild(el);
+            el.select();
+            try { document.execCommand('copy'); showIsland("Copied: " + text, "success", "fa-copy"); } catch (e) {}
+            document.body.removeChild(el);
+        }
+
+        /* --- DATE & STATUS HELPERS --- */
+        function formatNowDateTime() {
+            const d = new Date();
+            const pad = (n) => String(n).padStart(2, '0');
+            return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())} ${pad(d.getHours())}:${pad(d.getMinutes())}:${pad(d.getSeconds())}`;
+        }
+
+        function buildOffsetDateTime(days) {
+            const d = new Date();
+            d.setDate(d.getDate() + days);
+            const pad = (n) => String(n).padStart(2, '0');
+            return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())} 23:59:59`;
+        }
+
+        function isValidExpiryDateString(str) {
+            if (!str || !str.trim()) return false;
+            const m = str.trim().match(/^(\d{4})-(\d{2})-(\d{2})\s+(\d{2}):(\d{2}):(\d{2})$/);
+            if (!m) return false;
+            const dt = new Date(str.trim().replace(' ', 'T'));
+            return !isNaN(dt.getTime());
+        }
+
+        function getDeviceStatus(data) {
+            if (data.Banned === true) {
+                return { id: 'banned', class: 'banned', text: 'BANNED', color: 'var(--danger)', timeText: data.Ban_Reason || 'Device Banned' };
+            }
+
+            let timeText = "No Expiry Set";
+            let isExpired = false;
+
+            if (data.Expiry_Date && data.Expiry_Date.trim()) {
+                const dt = new Date(data.Expiry_Date.trim().replace(' ', 'T'));
+                if (!isNaN(dt.getTime())) {
+                    const diffMs = dt.getTime() - Date.now();
+                    if (diffMs <= 0) {
+                        isExpired = true;
+                        const pastD = Math.floor(Math.abs(diffMs) / 86400000);
+                        timeText = `Expired (${pastD}d ago)`;
+                    } else {
+                        const remD = Math.floor(diffMs / 86400000);
+                        const remH = Math.floor((diffMs % 86400000) / 3600000);
+                        timeText = remD > 0 ? `${remD}d ${remH}h left` : `${remH}h left`;
+                    }
+                }
+            }
+
+            if (data.Approved === true) {
+                if (isExpired) {
+                    return { id: 'expired', class: 'expired', text: 'EXPIRED', color: 'var(--warning)', timeText };
+                }
+                return { id: 'approved', class: 'approved', text: 'APPROVED', color: 'var(--success)', timeText };
+            }
+
+            return { id: 'pending', class: 'pending', text: 'PENDING', color: 'var(--im-orange)', timeText: data.Expiry_Date ? `Exp: ${data.Expiry_Date.split(' ')[0]}` : 'Needs Approval' };
+        }
+
+        /* --- APPROVE MODAL (EXPIRY DATE COMPULSORY) --- */
+        function openApproveModal(devId, event) {
+            if (event) event.stopPropagation();
+            CURRENT_ACTION_DEV_ID = devId;
+            const data = DB.Devices[devId] || {};
+            document.getElementById('appr-dev-id').value = devId;
+
+            if (data.Expiry_Date && isValidExpiryDateString(data.Expiry_Date)) {
+                document.getElementById('appr-expiry-str').value = data.Expiry_Date;
+                syncApprovePickerFromRaw();
+            } else {
+                // Default to +30 days, user can change
+                setApproveOffset(30);
+            }
+            document.getElementById('approve-modal').classList.add('active');
+        }
+
+        function setApproveOffset(days) {
+            const val = buildOffsetDateTime(days);
+            document.getElementById('appr-expiry-str').value = val;
+            syncApprovePickerFromRaw();
+        }
+
+        function syncApprovePickerFromRaw() {
+            const raw = document.getElementById('appr-expiry-str').value.trim();
+            const m = raw.match(/^(\d{4}-\d{2}-\d{2})\s+(\d{2}:\d{2})(?::(\d{2}))?$/);
+            if (m) document.getElementById('appr-expiry-picker').value = `${m[1]}T${m[2]}:${m[3] || '59'}`;
+        }
+
+        function syncApproveRawFromPicker() {
+            const val = document.getElementById('appr-expiry-picker').value;
+            if (!val) return;
+            const [d, t] = val.split('T');
+            document.getElementById('appr-expiry-str').value = `${d} ${t.length === 5 ? t + ':59' : t}`;
+        }
+
+        async function confirmApproveDevice() {
+            const devId = CURRENT_ACTION_DEV_ID;
+            const expiryVal = document.getElementById('appr-expiry-str').value.trim();
+
+            if (!expiryVal || !isValidExpiryDateString(expiryVal)) {
+                return showIsland("Expiry Date is compulsory! Format: YYYY-MM-DD HH:mm:ss", "error");
+            }
+
+            if (!DB.Devices[devId]) return;
+            DB.Devices[devId].Approved = true;
+            DB.Devices[devId].Banned = false;
+            DB.Devices[devId].Ban_Reason = "";
+            DB.Devices[devId].Expiry_Date = expiryVal;
+
+            await syncNode(`Devices/${encodeURIComponent(devId)}`, DB.Devices[devId]);
+            lastSyncedDevicesHash = JSON.stringify(DB.Devices);
+            closeModals();
+            renderAll();
+            showIsland(`Approved ${devId}!`, "success", "fa-check-circle");
+        }
+
+        async function revokeApproval(devId, event) {
+            if (event) event.stopPropagation();
+            askConfirm("REVOKE APPROVAL", `Set "${devId}" back to Pending (Approved: false)?`, async () => {
+                DB.Devices[devId].Approved = false;
+                await patchNode(`Devices/${encodeURIComponent(devId)}`, { Approved: false });
+                lastSyncedDevicesHash = JSON.stringify(DB.Devices);
+                renderAll();
+                showIsland("Approval Revoked", "success");
+            });
+        }
+
+        /* --- BAN & UNBAN --- */
+        function openBanModal(devId, event) {
+            if (event) event.stopPropagation();
+            CURRENT_ACTION_DEV_ID = devId;
+            const data = DB.Devices[devId] || {};
+            document.getElementById('ban-dev-id').value = devId;
+            document.getElementById('ban-reason-inp').value = data.Ban_Reason || "Unauthorized activity detected on this device.";
+            document.getElementById('ban-modal').classList.add('active');
+        }
+
+        async function confirmBanDevice() {
+            const devId = CURRENT_ACTION_DEV_ID;
+            const reason = document.getElementById('ban-reason-inp').value.trim() || "Banned by Admin";
+            if (!DB.Devices[devId]) return;
+            DB.Devices[devId].Banned = true;
+            DB.Devices[devId].Approved = false;
+            DB.Devices[devId].Ban_Reason = reason;
+
+            await syncNode(`Devices/${encodeURIComponent(devId)}`, DB.Devices[devId]);
+            lastSyncedDevicesHash = JSON.stringify(DB.Devices);
+            closeModals();
+            renderAll();
+            showIsland(`Banned ${devId}`, "success", "fa-ban");
+        }
+
+        async function unbanDevice(devId, event) {
+            if (event) event.stopPropagation();
+            askConfirm("UNBAN DEVICE", `Unban "${devId}"?`, async () => {
+                DB.Devices[devId].Banned = false;
+                DB.Devices[devId].Ban_Reason = "";
+                await patchNode(`Devices/${encodeURIComponent(devId)}`, { Banned: false, Ban_Reason: "" });
+                lastSyncedDevicesHash = JSON.stringify(DB.Devices);
+                renderAll();
+                showIsland("Device Unbanned", "success");
+            });
+        }
+
+        function deleteDevice(devId, event) {
+            if (event) event.stopPropagation();
+            askConfirm("DELETE DEVICE", `Permanently delete "${devId}" from Firebase?`, async () => {
+                delete DB.Devices[devId];
+                KNOWN_DEVICE_IDS.delete(devId);
+                if (expandedDevId === devId) expandedDevId = null;
+                const ok = await syncNode(`Devices/${encodeURIComponent(devId)}`, null);
+                if (!ok) await patchNode("Devices", { [devId]: null });
+                lastSyncedDevicesHash = JSON.stringify(DB.Devices);
+                renderAll();
+                showIsland("Device Deleted", "success", "fa-trash");
+            });
+        }
+
+        /* --- ADD DEVICE MANUALLY --- */
+        function openAddDeviceModal() {
+            document.getElementById('add-dev-id').value = "";
+            document.getElementById('add-dev-model').value = "";
+            document.getElementById('add-dev-app').value = (DB.App_Status && DB.App_Status.App_Name) || "Instamart";
+            document.getElementById('add-dev-expiry').value = buildOffsetDateTime(30);
+            document.getElementById('add-dev-approved').checked = true;
+            document.getElementById('add-dev-modal').classList.add('active');
+        }
+
+        function setAddDevOffset(days) {
+            document.getElementById('add-dev-expiry').value = buildOffsetDateTime(days);
+        }
+
+        async function saveManualDevice() {
+            const devId = document.getElementById('add-dev-id').value.trim().replace(/[.#$\[\]\/]/g, '');
+            const model = document.getElementById('add-dev-model').value.trim() || "Android Device";
+            const appName = document.getElementById('add-dev-app').value.trim() || "Instamart";
+            const expiry = document.getElementById('add-dev-expiry').value.trim();
+            const isApproved = document.getElementById('add-dev-approved').checked;
+
+            if (!devId) return showIsland("Enter Device ID!", "error");
+            if (isApproved && !isValidExpiryDateString(expiry)) {
+                return showIsland("Expiry Date is compulsory when Approved!", "error");
+            }
+
+            if (!DB.Devices) DB.Devices = {};
+            const newObj = {
+                AppName: appName,
+                AppVersion: (DB.Update && DB.Update.Latest_Version) || "1.0",
+                Approved: isApproved,
+                Ban_Reason: "",
+                Banned: false,
+                DeviceID: devId,
+                Expiry_Date: expiry,
+                Model: model,
+                RequestedAt: formatNowDateTime()
+            };
+
+            DB.Devices[devId] = newObj;
+            KNOWN_DEVICE_IDS.add(devId);
+            await syncNode(`Devices/${encodeURIComponent(devId)}`, newObj);
+            lastSyncedDevicesHash = JSON.stringify(DB.Devices);
+            closeModals();
+            renderAll();
+            showIsland("Device Saved!", "success", "fa-check");
+        }
+
+        /* --- RENDERING & STATS --- */
+        function setFilterByStat(fType) {
+            const chip = document.getElementById('chip-' + fType);
+            if (chip) setFilter(fType, chip);
+        }
+
+        function setFilter(val, el) {
+            currentFilter = val;
+            el.parentElement.querySelectorAll('.filter-chip').forEach(c => c.classList.remove('active'));
+            el.classList.add('active');
+            renderDevices();
+        }
+
+        function toggleAccordion(devId) {
+            expandedDevId = (expandedDevId === devId) ? null : devId;
+            renderDevices();
+        }
+
+        function renderAll() {
+            renderStats();
+            renderDevices();
+        }
+
+        function renderStats() {
+            let pending = 0, approved = 0, expired = 0, banned = 0;
+            Object.values(DB.Devices || {}).forEach(d => {
+                if (!d || typeof d !== 'object') return;
+                const st = getDeviceStatus(d).id;
+                if (st === 'pending') pending++;
+                else if (st === 'approved') approved++;
+                else if (st === 'expired') expired++;
+                else if (st === 'banned') banned++;
+            });
+
+            document.getElementById('stat-pending').innerText = pending;
+            document.getElementById('stat-approved').innerText = approved;
+            document.getElementById('stat-expired').innerText = expired;
+            document.getElementById('stat-banned').innerText = banned;
+
+            // Update Bell Badge with pending count
+            const badge = document.getElementById('notif-badge');
+            if (pending > 0) {
+                badge.innerText = pending;
+                badge.style.display = 'flex';
+            } else {
+                badge.style.display = 'none';
+            }
+        }
+
+        document.getElementById('devices-list').addEventListener('click', (e) => {
+            const btnCopy = e.target.closest('[data-action="copy-id"]');
+            if (btnCopy) return copyToClipboard(decodeURIComponent(btnCopy.dataset.id), e);
+            const btnAppr = e.target.closest('[data-action="approve"]');
+            if (btnAppr) return openApproveModal(decodeURIComponent(btnAppr.dataset.id), e);
+            const btnRev = e.target.closest('[data-action="revoke"]');
+            if (btnRev) return revokeApproval(decodeURIComponent(btnRev.dataset.id), e);
+            const btnBan = e.target.closest('[data-action="ban"]');
+            if (btnBan) return openBanModal(decodeURIComponent(btnBan.dataset.id), e);
+            const btnUnban = e.target.closest('[data-action="unban"]');
+            if (btnUnban) return unbanDevice(decodeURIComponent(btnUnban.dataset.id), e);
+            const btnDel = e.target.closest('[data-action="delete"]');
+            if (btnDel) return deleteDevice(decodeURIComponent(btnDel.dataset.id), e);
+            const hdr = e.target.closest('[data-action="toggle-acc"]');
+            if (hdr) toggleAccordion(decodeURIComponent(hdr.dataset.id));
+        });
+
+        function renderDevices() {
+            const list = document.getElementById('devices-list');
+            const search = document.getElementById('search-devs').value.toLowerCase().trim();
+            const entries = Object.entries(DB.Devices || {});
+
+            // Sort Pending requests to the top
+            const listItems = [];
+            entries.forEach(([devId, data]) => {
+                if (!data || typeof data !== 'object') return;
+                const st = getDeviceStatus(data);
+                if (currentFilter !== 'all' && currentFilter !== st.id) return;
+
+                if (search) {
+                    const hay = `${devId} ${data.Model || ''} ${data.AppName || ''} ${data.Expiry_Date || ''}`.toLowerCase();
+                    if (!hay.includes(search)) return;
+                }
+                listItems.push({ devId, data, st });
+            });
+
+            listItems.sort((a, b) => {
+                if (a.st.id === 'pending' && b.st.id !== 'pending') return -1;
+                if (b.st.id === 'pending' && a.st.id !== 'pending') return 1;
+                return (b.data.RequestedAt || '').localeCompare(a.data.RequestedAt || '');
+            });
+
+            if (listItems.length === 0) {
+                list.innerHTML = `<div class="empty-state">NO DEVICES FOUND</div>`;
+                return;
+            }
+
+            let html = "";
+            listItems.forEach(({ devId, data, st }) => {
+                const isExp = expandedDevId === devId;
+                const encId = encodeURIComponent(devId);
+                const isPending = st.id === 'pending';
+
+                const primaryBtn = (st.id === 'approved')
+                    ? `<button class="action-btn btn-edit" data-action="approve" data-id="${encId}"><i class="fas fa-calendar-alt"></i> Expiry</button>
+                       <button class="action-btn btn-revoke" data-action="revoke" data-id="${encId}"><i class="fas fa-undo"></i> Revoke</button>`
+                    : `<button class="action-btn btn-approve" data-action="approve" data-id="${encId}"><i class="fas fa-check"></i> Approve</button>`;
+
+                const banBtn = (st.id === 'banned')
+                    ? `<button class="action-btn btn-revoke" data-action="unban" data-id="${encId}"><i class="fas fa-unlock"></i> Unban</button>`
+                    : `<button class="action-btn btn-ban" data-action="ban" data-id="${encId}"><i class="fas fa-ban"></i> Ban</button>`;
+
+                html += `
+                    <div class="acc-card ${isExp ? 'expanded' : ''} ${isPending ? 'is-pending' : ''}">
+                        <div class="acc-header" data-action="toggle-acc" data-id="${encId}">
+                            <div class="acc-header-left">
+                                <i class="fas fa-chevron-down acc-chevron"></i>
+                                <i class="fas fa-microchip dev-icon"></i>
+                                <div class="dev-title-wrapper">
+                                    <div class="dev-title">${devId}</div>
+                                    <div class="dev-meta-line">
+                                        <span class="meta-model-pill"><i class="fas fa-mobile-alt" style="margin-right:3px;"></i>${data.Model || 'Unknown'}</span>
+                                        <span class="meta-pill" style="color:${st.color};">${st.timeText}</span>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="acc-header-right">
+                                <span class="copy-badge" data-action="copy-id" data-id="${encId}">COPY</span>
+                                <div class="status-badge ${st.class}"><div class="badge-dot" style="background:${st.color}"></div>${st.text}</div>
+                            </div>
+                        </div>
+                        <div class="acc-body" style="max-height: ${isExp ? '460px' : '0'};">
+                            <div class="acc-content">
+                                <div class="info-grid">
+                                    <div class="info-box"><span class="info-lbl">App &amp; Version</span><span class="info-val">${data.AppName || 'Instamart'} v${data.AppVersion || '1.0'}</span></div>
+                                    <div class="info-box"><span class="info-lbl">Model</span><span class="info-val" style="color:#93c5fd;">${data.Model || 'N/A'}</span></div>
+                                    <div class="info-box"><span class="info-lbl">Requested At</span><span class="info-val">${data.RequestedAt || 'N/A'}</span></div>
+                                    <div class="info-box"><span class="info-lbl">Expiry Date</span><span class="info-val" style="color:${st.color}">${data.Expiry_Date || 'Not Set'}</span></div>
+                                </div>
+                                ${data.Ban_Reason ? `<div style="font-size:0.72rem; color:var(--danger); background:var(--danger-dim); padding:8px 10px; border-radius:8px; font-weight:700;">Ban Reason: ${data.Ban_Reason}</div>` : ''}
+                                <div class="action-row">
+                                    ${primaryBtn}
+                                    ${banBtn}
+                                    <button class="action-btn btn-ban" data-action="delete" data-id="${encId}" style="flex:0.45;"><i class="fas fa-trash"></i></button>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                `;
+            });
+            list.innerHTML = html;
+        }
+
+        /* --- CONFIG & TELEGRAM SYNC --- */
+        function updateFromPreview(pvId, inputId) {
+            document.getElementById(inputId).value = document.getElementById(pvId).innerText.trim();
+        }
+
+        function syncToPreview() {
+            const title = document.getElementById('cfg-title').value || "Device Approval";
+            const sub = document.getElementById('cfg-sub').value || "Request one-time device approval to unlock full access.";
+            const appName = document.getElementById('cfg-app-name').value || "Instamart";
+            const maintOn = document.getElementById('cfg-maint').checked;
+
+            document.getElementById('pv-title').innerText = title;
+            document.getElementById('pv-subtitle').innerText = sub;
+            document.getElementById('pv-app-name').innerText = appName;
+
+            const pill = document.getElementById('pv-online-pill');
+            if (maintOn) {
+                pill.innerText = "● MAINTENANCE";
+                pill.classList.add('emg');
+            } else {
+                pill.innerText = "● ONLINE";
+                pill.classList.remove('emg');
+            }
+        }
+
+        function loadConfig() {
+            const s = DB.App_Status || {};
+            const u = DB.Update || {};
+            const tg = DB.Telegram || {};
+
+            document.getElementById('cfg-app-name').value = s.App_Name || "Instamart";
+            document.getElementById('cfg-tz').value = s.Timezone || "Asia/Kolkata";
+            document.getElementById('cfg-title').value = s.Panel_Title || "Device Approval";
+            document.getElementById('cfg-sub').value = s.Panel_SubTitle || "Request one-time device approval to unlock full access.";
+            document.getElementById('cfg-admin').value = s.Admin_Link || "https://t.me/dp_mods";
+            document.getElementById('cfg-maint').checked = s.Maintenance_Mode === true;
+            document.getElementById('cfg-maint-msg').value = s.Maintenance_Msg || "Instamart is currently under scheduled maintenance. Please check back soon.";
+
+            document.getElementById('upd-enabled').checked = u.Enabled === true;
+            document.getElementById('upd-force').checked = u.Force_Update === true;
+            document.getElementById('upd-ver').value = u.Latest_Version || "1.1";
+            document.getElementById('upd-btn').value = u.Button_Text || "Update Now";
+            document.getElementById('upd-title').value = u.Title || "Update Available";
+            document.getElementById('upd-msg').value = u.Message || "A newer version of Instamart is ready with faster performance and improvements.";
+            document.getElementById('upd-url').value = u.Update_Url || "https://t.me/dp_mods";
+
+            document.getElementById('tg-enabled').checked = tg.Enabled !== false;
+            document.getElementById('tg-token').value = tg.Bot_Token || "";
+            document.getElementById('tg-chat-id').value = tg.Chat_ID || "";
+
+            syncToPreview();
+        }
+
+        async function saveTelegramConfig() {
+            const newTg = {
+                Bot_Token: document.getElementById('tg-token').value.trim(),
+                Chat_ID: Number(document.getElementById('tg-chat-id').value.trim()) || 0,
+                Enabled: document.getElementById('tg-enabled').checked
+            };
+            DB.Telegram = newTg;
+            await syncNode("Telegram", newTg);
+            showIsland("Telegram Config Saved!", "success", "fa-check");
+        }
+
+        async function saveAppAndUpdateConfig() {
+            const newAppStatus = {
+                Admin_Link: document.getElementById('cfg-admin').value.trim(),
+                App_Name: document.getElementById('cfg-app-name').value.trim() || "Instamart",
+                Maintenance_Mode: document.getElementById('cfg-maint').checked,
+                Maintenance_Msg: document.getElementById('cfg-maint-msg').value.trim(),
+                Panel_SubTitle: document.getElementById('cfg-sub').value.trim(),
+                Panel_Title: document.getElementById('cfg-title').value.trim(),
+                Timezone: document.getElementById('cfg-tz').value.trim() || "Asia/Kolkata"
+            };
+            const newUpdate = {
+                Button_Text: document.getElementById('upd-btn').value.trim(),
+                Enabled: document.getElementById('upd-enabled').checked,
+                Force_Update: document.getElementById('upd-force').checked,
+                Latest_Version: document.getElementById('upd-ver').value.trim(),
+                Message: document.getElementById('upd-msg').value.trim(),
+                Title: document.getElementById('upd-title').value.trim(),
+                Update_Url: document.getElementById('upd-url').value.trim()
+            };
+
+            DB.App_Status = newAppStatus;
+            DB.Update = newUpdate;
+            await patchNode("", { App_Status: newAppStatus, Update: newUpdate });
+            showIsland("App_Status & Update Saved!", "success", "fa-check");
+        }
+
+        let islandTimeout;
+        function showIsland(msg, type = "success", customIcon = null) {
+            const island = document.getElementById('dynamic-island');
+            island.innerHTML = `<i class="fas ${customIcon || (type === 'success' ? 'fa-check-circle' : 'fa-exclamation-triangle')}"></i> ${msg}`;
+            island.style.color = type === "success" ? "#60a5fa" : "var(--danger)";
+            island.classList.add('show');
+            clearTimeout(islandTimeout);
+            islandTimeout = setTimeout(() => { island.classList.remove('show'); }, 2600);
+        }
+    </script>
+</body>
+</html>
